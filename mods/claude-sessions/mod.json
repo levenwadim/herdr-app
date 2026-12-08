@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Claude sessions",
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 720, "height": 0.8 },
+  "palette": [{ "title": "Claude sessions", "command": "mod.open", "args": { "name": "claude-sessions" }, "words": "resume history claude code" }]
+}

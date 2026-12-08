@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": "(?i)\\.(py|pyi|js|mjs|cjs|jsx|ts|tsx|json|jsonc|md|mdx|txt|css|scss|html|vue|svelte|yml|yaml|toml|ini|conf|env|sh|zsh|bash|sql|rs|go|php|rb|java|kt|swift|c|h|cpp|hpp|lock|log|diff|patch)$"
+    }
+  ],
+  "cloned_from": {
+    "name": "file-viewer",
+    "version": "0.1.20"
+  }
+}
