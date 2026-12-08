@@ -46,8 +46,12 @@ tabs, pinned as buttons on the right of the tab bar.
   copy; Markdown/HTML get a Preview/Source switch. Cmd-click on a text file path in a terminal opens
   it (listed in `my-main`'s `link_handlers`); binary files fall through to the system opener. It reads
   only the first 400 KB (`wc` + `head`), so a gigabyte log doesn't load whole.
-- `my-status`: clone of `workspace-status`; adds Claude 5h/7d limits (bar, %, time left) from
-  ~/.claude/.claude-manager/statusline.json (only as fresh as the last Claude turn), re-read every 15 s.
+- `my-status`: clone of `workspace-status`; adds Claude 5h/7d limits (bar, %, time left), re-read every 15 s,
+  from the snapshot of the last Claude turn (so only as fresh as that): `~/.claude/herdr-status.json`, written by
+  `mods/my-status/snapshot.pl`, and Claude Manager's `~/.claude/.claude-manager/statusline.json`; the newer wins.
+  **New machine: no snapshot, no limits, until Claude Code's `statusLine` runs `snapshot.pl`.** In
+  `~/.claude/settings.json`: `"statusLine": { "type": "command", "command": "perl \"$HOME/.config/herdr-app/mods/my-status/snapshot.pl\"" }`
+  (it prints nothing; macOS/Linux, needs perl). Then the bars appear after the first turn.
 - `claude-sessions`: cmd-r (`mod.open:claude-sessions`) lists past Claude Code sessions (`scan.pl`,
   cached in `.scan-cache.tsv`), searches their text (`index.pl` -> hidden `.idx/`, pruned of deleted
   transcripts; `search.pl`), cmd-j / cmd-k move, Enter resumes or focuses the running one

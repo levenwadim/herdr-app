@@ -97,7 +97,7 @@ export default class Tabs extends View {
     setShared("files.search", { at: Date.now(), close });
   }
 
-  // cmd-0 / cmd-8 ("my-tabs.changes", "my-tabs.dev") and the buttons: this space's tab if it has one, else a new one.
+  // cmd-0 / cmd-9 ("my-tabs.changes", "my-tabs.dev") and the buttons: this space's tab if it has one, else a new one.
   openPinned(id) {
     const def = PINNED.find((d) => d.id === id), tab = pinnedTab(spaces().find(p => p.active), def);
     if (tab) run("tab.select", { id: tab.id });
@@ -200,7 +200,7 @@ export default class Tabs extends View {
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
-    // Changes and Dev are tabs (cmd-0, cmd-8); only Files stays a side panel.
+    // Changes and Dev are tabs (cmd-0, cmd-9); only Files stays a side panel.
     const enabled = (shared("workspace.panels") ?? ["files"]).filter(x => x === "files");
     this.syncPanel(space, panel, body, enabled);
     const badgeEl = (n) => div().min_w(16).h(16).px(4).flex().items_center().justify_center().rounded(8).bg(t.done).text_color(t.background).text_size(10.5).font_semibold().child(String(n));

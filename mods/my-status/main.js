@@ -2,9 +2,11 @@ import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, agents, focused, theme, readTextFile, home, checking, notify, openOverlay, shared } from "herdr";
 
-// Claude's 5-hour and weekly limits, from the snapshot Claude Code's statusLine tap
-// (~/.claude/.claude-manager/statusline.json) rewrites on every turn; stale until a session runs.
-const LIMITS = () => `${home()}/.claude/.claude-manager/statusline.json`;
+// Claude's 5-hour and weekly limits, from the snapshot a Claude Code statusLine command writes on every turn;
+// stale until a session runs. Ours is snapshot.pl (setup in its header); Claude Manager's file is read too,
+// and the newer of the two wins.
+const LIMITS = () => [`${home()}/.claude/herdr-status.json`, `${home()}/.claude/.claude-manager/statusline.json`];
+const readJson = async (path) => { try { return JSON.parse(await readTextFile(path)); } catch { return null; } };
 const left = (ms) => {
   const m = Math.max(0, Math.round(ms / 60000));
   return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
@@ -29,10 +31,11 @@ export default class WorkspaceStatus extends View {
     cx.spawn(async (cx) => {
       let changed = false;
       try {
-        const snap = JSON.parse(await readTextFile(LIMITS()));
+        const snap = (await Promise.all(LIMITS().map(readJson))).filter(Boolean).sort((a, b) => (b.capturedAt ?? 0) - (a.capturedAt ?? 0))[0];
+        if (!snap) throw new Error("no snapshot");
         // A newer snapshot is what the session really runs on: drop our optimistic guess.
         if (snap.capturedAt !== this.snapAt) { this.snapAt = snap.capturedAt; this.over = {}; this.modelId = snap.model?.id; changed = true; }
-        const st = JSON.parse((await readTextFile(SETTINGS())) ?? "{}");
+        const st = (await readJson(SETTINGS())) ?? {};
         this.effort = st.modelSettings?.[this.modelId]?.effortLevel ?? st.effortLevel;
         const rl = snap.rateLimits ?? {};
         for (const name of ["fiveHour", "sevenDay"]) {
